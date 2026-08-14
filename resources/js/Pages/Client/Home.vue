@@ -4,6 +4,7 @@ import LoyaltyCard from '@/Components/LoyaltyCard.vue'
 import ReviewAvatar from '@/Components/ReviewAvatar.vue'
 import { Link } from '@inertiajs/vue3'
 import { formatDateTimeShort } from '@/date'
+import Icon from '@/Components/Icon.vue'
 
 /**
  * Page d'accueil publique — charte « Broly ».
@@ -17,7 +18,7 @@ export default {
     // Pleine largeur : le bandeau et les bandes vont d'un bord à l'autre,
     // chaque section centrant elle-même son contenu.
     layout: (h, page) => h(AppLayout, { wide: true }, () => page),
-    components: { LoyaltyCard, ReviewAvatar, Link },
+    components: { Icon, LoyaltyCard, ReviewAvatar, Link },
 
     props: {
         content:         { type: Object, default: () => ({}) },
@@ -209,52 +210,54 @@ export default {
 <template>
     <!-- ══════════════════════ BANDEAU ══════════════════════ -->
     <section class="hero" :class="{ 'hero--has-media': heroImage }">
-        <!-- Photo en fond : le dégradé par-dessus garantit la lisibilité du
-             texte quelle que soit la luminosité de l'image. -->
+        <!-- Photo en fond. Trois couches de dégradé par-dessus : la lisibilité
+             du texte ne doit dépendre ni du cadrage ni de l'exposition. -->
         <div class="hero-media" v-if="heroImage" :style="{ '--focus': focus }" aria-hidden="true">
             <img :src="heroImage" alt="">
         </div>
 
+        <!-- Deux colonnes sur grand écran : l'accroche à gauche, le texte
+             d'introduction et l'action à droite, alignés sur la base du titre.
+             Sur mobile, tout revient en pile dans l'ordre de lecture. -->
         <div class="hero-inner">
-            <div class="hero-text">
+            <div class="hero-lead">
                 <p class="eyebrow">{{ text('hero', 'eyebrow', 'SUR RENDEZ-VOUS') }}</p>
                 <h1>{{ text('hero', 'title', "La coupe ne s'improvise pas.") }}</h1>
+            </div>
+
+            <div class="hero-aside">
                 <p class="lede">{{ text('hero', 'subtitle') }}</p>
 
-                <div class="hero-actions">
-                    <p v-if="isBlocked" class="hero-blocked">
-                        La réservation en ligne n'est plus disponible sur ce compte.
-                        Contactez le salon.
-                    </p>
-                    <Link v-else :href="bookingRoute" class="btn-primary btn--pill">
-                        {{ bookingLabel }}
-                    </Link>
-                    <a href="#prestations" class="btn-ghost btn--pill">
-                        {{ text('hero', 'cta2', 'Voir les prestations') }}
-                    </a>
-                </div>
-            </div>
+                <p v-if="isBlocked" class="hero-blocked">
+                    La réservation en ligne n'est plus disponible sur ce compte.
+                    Contactez le salon.
+                </p>
+                <Link v-else :href="bookingRoute" class="btn-primary btn--pill btn--lg">
+                    {{ bookingLabel }}
+                    <Icon name="chevron-right" :size="18" />
+                </Link>
 
-            <div class="hero-side">
-                <LoyaltyCard v-if="loyalty" :tier="loyalty" />
-
-                <div class="booking-card" v-else-if="nextSlot">
-                    <p class="card-eyebrow">Prochaine dispo</p>
-                    <p class="slot-time">{{ formatSlot(nextSlot.starts_at) }}</p>
-                    <p class="slot-meta">{{ nextSlot.service_name }} · {{ nextSlot.duration_min }} min</p>
-                    <div class="price-row" v-if="cheapest">
-                        <span>À partir de</span><strong>{{ price(cheapest.base_price) }}</strong>
-                    </div>
-                    <Link v-if="!isBlocked" :href="bookingRoute" class="btn-primary btn--block">
-                        {{ bookingLabel }}
-                    </Link>
-                </div>
+                <ul class="hero-facts">
+                    <li><Icon name="clock" :size="16" /> Réponse sous {{ settings.response_hours || 24 }} h</li>
+                    <li><Icon name="shopping-bag" :size="16" /> Règlement au salon</li>
+                </ul>
             </div>
         </div>
+
+        <!-- Indication de défilement : le bandeau occupant tout l'écran, rien
+             ne signalerait sinon qu'il y a une suite. -->
+        <span class="hero-scroll" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M6 13l6 6 6-6" />
+            </svg>
+        </span>
     </section>
 
     <!-- Bandeaux d'état pour un client connecté -->
-    <section class="status-strip" v-if="nextAppointment || hasDebt">
+    <section class="status-strip" v-if="loyalty || nextAppointment || hasDebt">
+        <LoyaltyCard v-if="loyalty" :tier="loyalty" />
+
         <div class="card status-card" v-if="nextAppointment">
             <p class="card-eyebrow">Prochain rendez-vous</p>
             <p class="slot-time">{{ formatSlot(nextAppointment.starts_at) }}</p>
@@ -268,24 +271,45 @@ export default {
     </section>
 
     <!-- ══════════════════════ COMMENT ÇA MARCHE ══════════════════════ -->
-    <section class="band band--steps" v-if="steps.length">
+    <section v-if="steps.length" class="band band--steps reveal">
         <div class="band-inner">
             <h2 class="section-title">{{ text('steps', 'title', 'Comment ça marche') }}</h2>
             <p class="section-lede">{{ text('steps', 'subtitle') }}</p>
 
-            <div class="steps">
-                <article class="step" v-for="step in steps" :key="step.n">
-                    <span class="step-number">{{ String(step.n).padStart(2, '0') }}</span>
-                    <i class="ti" :class="`ti-${step.icon}`" aria-hidden="true" />
-                    <h3>{{ step.title }}</h3>
-                    <p>{{ step.text }}</p>
-                </article>
+            <div class="steps-layout">
+                <div class="steps">
+                    <article v-for="(step, i) in steps" :key="step.n" class="step reveal">
+                        <span class="step-number">Étape {{ String(step.n).padStart(2, '0') }}</span>
+
+                        <span class="step-icon">
+                            <Icon :name="step.icon" />
+                        </span>
+
+                        <h3>{{ step.title }}</h3>
+                        <p>{{ step.text }}</p>
+                    </article>
+                </div>
+
+                <!-- Prochain créneau réellement libre : concrétise les trois
+                     étapes en montrant qu'un rendez-vous est disponible. -->
+                <aside class="booking-card" v-if="nextSlot && !isBlocked">
+                    <p class="card-eyebrow">Prochaine dispo</p>
+                    <p class="slot-time">{{ formatSlot(nextSlot.starts_at) }}</p>
+                    <p class="slot-meta">{{ nextSlot.service_name }} · {{ nextSlot.duration_min }} min</p>
+                    <div class="price-row" v-if="cheapest">
+                        <span>À partir de</span><strong>{{ price(cheapest.base_price) }}</strong>
+                    </div>
+                    <Link :href="bookingRoute" class="btn-primary btn--block">{{ bookingLabel }}</Link>
+                    <p class="card-note">
+                        Réponse sous {{ settings.response_hours || 24 }} h · règlement au salon
+                    </p>
+                </aside>
             </div>
         </div>
     </section>
 
     <!-- ══════════════════════ PRESTATIONS ══════════════════════ -->
-    <section class="band" id="prestations">
+    <section id="prestations" class="band reveal">
         <div class="band-inner">
             <div class="section-head-row">
                 <div>
@@ -320,11 +344,11 @@ export default {
                 ref="serviceSlider"
                 @scroll="updateServiceScroll"
             >
-                <article class="card service-card" v-for="s in visibleServices" :key="s.id">
+                <article v-for="(s, i) in visibleServices" :key="s.id" class="card service-card reveal">
                     <!-- Photo de la prestation. Sans photo, un cadre de même
                          format évite que la carte soit plus courte que ses voisines. -->
                     <div class="service-photo">
-                        <img v-if="s.photo" :src="s.photo.url" :alt="s.photo.alt || s.name" loading="lazy">
+                        <img v-if="s.photo" :src="s.photo.url" :alt="s.photo.alt || s.name" loading="lazy" decoding="async">
                         <svg v-else viewBox="0 0 40 40" width="30" height="30" fill="none" stroke="currentColor"
                              stroke-width="2" stroke-linejoin="round" aria-hidden="true">
                             <path d="M6 30l9-11 7 7 6-6 6 10z" />
@@ -353,13 +377,13 @@ export default {
     </section>
 
     <!-- ══════════════════════ FIDÉLITÉ ══════════════════════ -->
-    <section class="band band--loyalty">
+    <section class="band band--loyalty reveal">
         <div class="band-inner">
             <h2 class="section-title">{{ text('loyalty', 'title', 'Montez en puissance') }}</h2>
             <p class="section-lede">{{ text('loyalty', 'subtitle') }}</p>
 
             <ol class="tier-ladder">
-                <li v-for="tier in tiers" :key="tier.key" :style="{ '--tier': tier.color }">
+                <li v-for="(tier, i) in tiers" :key="tier.key" :style="{ '--tier': tier.color }" class="reveal">
                     <span class="tier-bar"></span>
                     <span class="tier-name">{{ tier.label }}</span>
                     <span class="tier-range">{{ tier.min }}–{{ tier.max }} visites</span>
@@ -369,7 +393,7 @@ export default {
     </section>
 
     <!-- ══════════════════════ GALERIE ══════════════════════ -->
-    <section class="band band--gallery">
+    <section class="band band--gallery reveal">
         <div class="band-inner">
             <div class="section-head-row">
                 <div>
@@ -380,8 +404,8 @@ export default {
             </div>
 
             <div class="gallery-strip" v-if="gallery.length">
-                <figure v-for="(item, i) in gallery" :key="item.id" @click="openLightbox(i)">
-                    <img :src="item.url" :alt="item.alt || 'Réalisation du salon'" loading="lazy">
+                <figure v-for="(item, i) in gallery" :key="item.id" class="reveal" @click="openLightbox(i)">
+                    <img :src="item.url" :alt="item.alt || 'Réalisation du salon'" loading="lazy" decoding="async">
                     <span class="gallery-zoom" aria-hidden="true">
                         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
                              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -408,7 +432,7 @@ export default {
     </section>
 
     <!-- ══════════════════════ PRODUITS ══════════════════════ -->
-    <section class="band" v-if="products.length">
+    <section v-if="products.length" class="band reveal">
         <div class="band-inner">
             <div class="section-head-row">
                 <div>
@@ -430,9 +454,9 @@ export default {
             </p>
 
             <div class="product-grid">
-                <article class="card product-card" v-for="p in products" :key="p.id">
+                <article v-for="(p, i) in products" :key="p.id" class="card product-card reveal">
                     <div class="product-photo">
-                        <img v-if="p.photo" :src="p.photo" :alt="p.name" loading="lazy">
+                        <img v-if="p.photo" :src="p.photo" :alt="p.name" loading="lazy" decoding="async">
                         <svg v-else viewBox="0 0 40 40" width="26" height="26" fill="none" stroke="currentColor"
                              stroke-width="2" stroke-linejoin="round" aria-hidden="true">
                             <path d="M6 30l9-11 7 7 6-6 6 10z" />
@@ -453,7 +477,7 @@ export default {
     </section>
 
     <!-- ══════════════════════ APPEL FINAL ══════════════════════ -->
-    <section class="cta-band">
+    <section class="cta-band reveal">
         <div class="band-inner cta-band-inner">
             <div>
                 <h2>{{ text('cta', 'title', 'Prêt à passer au niveau supérieur ?') }}</h2>
@@ -466,13 +490,13 @@ export default {
     </section>
 
     <!-- ══════════════════════ AVIS ══════════════════════ -->
-    <section class="band band--reviews" v-if="testimonials.length">
+    <section v-if="testimonials.length" class="band band--reviews reveal">
         <div class="band-inner">
             <h2 class="section-title">{{ text('reviews', 'title', 'Ils sont passés au salon') }}</h2>
             <p class="section-lede">{{ text('reviews', 'subtitle') }}</p>
 
             <div class="review-grid">
-                <article class="card review" v-for="t in testimonials" :key="t.id">
+                <article v-for="(t, i) in testimonials" :key="t.id" class="card review reveal">
                     <div class="review-stars" :aria-label="`${t.rating} sur 5`">
                         <svg v-for="n in t.rating" :key="n" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
                             <path d="M12 2 l3 6.5 7 .9 -5 4.9 1.2 7 -6.2-3.3 -6.2 3.3 1.2-7 -5-4.9 7-.9 z" fill="currentColor" />

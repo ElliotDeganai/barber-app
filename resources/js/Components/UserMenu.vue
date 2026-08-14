@@ -1,5 +1,6 @@
 <script>
 import { Link, router } from '@inertiajs/vue3'
+import Icon from '@/Components/Icon.vue'
 
 /**
  * Menu du compte : pastille d'initiales qui déplie les actions,
@@ -7,7 +8,7 @@ import { Link, router } from '@inertiajs/vue3'
  * la déconnexion soit atteignable depuis n'importe quelle page.
  */
 export default {
-    components: { Link },
+    components: { Icon, Link },
 
     props: {
         // Entrées propres au contexte, ex. [{ label: 'Voir le site', route: 'home' }]
@@ -83,7 +84,7 @@ export default {
                 role="menuitem"
                 @click="open = false"
             >
-                <i class="ti" :class="link.icon || 'ti-chevron-right'" aria-hidden="true" />
+                <Icon :name="link.icon || 'ti-chevron-right'" />
                 {{ link.label }}
             </Link>
 
@@ -94,11 +95,11 @@ export default {
                 role="menuitem"
                 @click="open = false"
             >
-                <i class="ti ti-settings" aria-hidden="true" /> Back office
+                <Icon name="settings" /> Back office
             </Link>
 
             <button type="button" class="usermenu-item usermenu-item--danger" role="menuitem" @click="logout">
-                <i class="ti ti-logout" aria-hidden="true" /> Se déconnecter
+                <Icon name="logout" /> Se déconnecter
             </button>
         </div>
     </div>

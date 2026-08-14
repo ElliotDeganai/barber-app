@@ -158,16 +158,31 @@ h1, h2, .admin-title, .step-title, .section-title, .card-title, .wordmark, .hero
 
 
 /* ------------------------------------------------------ 4. Navigation */
+/* Barre posée AU-DESSUS du bandeau, transparente au repos. `fixed` et non
+   `sticky` : elle ne doit occuper aucune place dans le flux, sinon la photo du
+   bandeau commencerait sous elle au lieu de passer derrière. */
 .topbar {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    border-bottom: 1px solid var(--border);
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 40;
     padding: 0 20px;
-    /* Fond opaque et flou : sans eux, le contenu défilerait derrière et le
-       texte de la barre deviendrait illisible. */
-    background: rgba(6, 10, 7, .92);
-    backdrop-filter: blur(10px);
+    background: transparent;
+    border-bottom: 1px solid transparent;
+    transition: background .3s ease, border-color .3s ease,
+                box-shadow .3s ease, backdrop-filter .3s ease;
+}
+/* Dès le premier défilement, elle se densifie pour rester lisible sur
+   n'importe quel contenu. */
+.topbar.is-scrolled {
+    background: rgba(6, 10, 7, .86);
+    backdrop-filter: blur(14px);
+    border-bottom-color: var(--border);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, .45);
+}
+/* Au repos, une ombre portée sur le texte compense l'absence de fond */
+.topbar:not(.is-scrolled) .wordmark,
+.topbar:not(.is-scrolled) .navlinks a {
+    text-shadow: 0 2px 12px rgba(0, 0, 0, .8);
 }
 .topbar-inner {
     max-width: 1100px;
@@ -204,16 +219,32 @@ h1, h2, .admin-title, .step-title, .section-title, .card-title, .wordmark, .hero
     z-index: 30;
     border-top: 1px solid var(--border);
     display: flex;
-    justify-content: space-around;
+    /* Défilement horizontal si les entrées ne tiennent pas : jusqu'à six selon
+       le rôle (Réserver, Admin et Compte s'ajoutent aux quatre liens publics). */
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     background: rgba(6, 10, 7, .94);
     backdrop-filter: blur(10px);
-    /* env(safe-area-inset-bottom) : évite que la barre passe sous l'indicateur
-       de geste des iPhone récents. */
-    padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px));
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
 }
-.tabbar a { text-align: center; color: var(--muted); }
-.tabbar i { font-size: 20px; display: block; }
-.tabbar span { font-size: 12px; margin-top: 3px; display: block; }
+.tabbar::-webkit-scrollbar { display: none; }
+.tabbar a {
+    flex: 1 0 auto;
+    min-width: 68px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 4px;
+    text-align: center;
+    color: var(--muted);
+    opacity: .78;
+    transition: color .15s ease, opacity .15s ease;
+}
+.tabbar a:hover { color: var(--neon); opacity: 1; }
+.tabbar a svg { flex: 0 0 auto; }
+.tabbar span { font-family: var(--font-tech); font-size: 11px; letter-spacing: .04em; white-space: nowrap; }
 
 .admin-nav {
     border-bottom: 1px solid var(--border);
@@ -237,7 +268,7 @@ h1, h2, .admin-title, .step-title, .section-title, .card-title, .wordmark, .hero
    leur contenu, ce qui permet au bandeau de coller à la barre de navigation. */
 /* Respiration verticale : sans marge basse, le contenu venait coller au pied
    de page ; sans marge haute, il collait à la barre de navigation collante. */
-.page:not(.page--wide) { max-width: 1100px; margin: 0 auto; padding: 36px 20px 68px; }
+.page:not(.page--wide) { max-width: 1100px; margin: 0 auto; padding: calc(var(--topbar-h) + 36px) 20px 68px; }
 /* Pleine largeur (accueil) : aucune marge ici, chaque section gère la sienne. */
 .page--wide { max-width: none; margin: 0; padding: 0; }
 .section { padding: 34px 16px; }
@@ -370,17 +401,8 @@ input[type="checkbox"], input[type="radio"] { width: auto; accent-color: var(--a
 .pill--flush { margin-top: 0; }
 
 /* ------------------------------------------------------- 10. Accueil */
-.booking-card {
-    background: rgba(13, 20, 16, .93);
-    border: .5px solid var(--border-accent);
-    border-radius: var(--radius-card);
-    padding: 20px;
-    backdrop-filter: blur(10px);
-}
 .booking-card--debt { border-color: var(--danger-border); }
 .card-eyebrow { color: var(--muted); font-size: 12px; letter-spacing: .12em; margin-bottom: 14px; }
-.slot-time { font-size: 22px; font-weight: 500; margin-bottom: 3px; }
-.slot-meta { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
 .card-note { color: var(--muted); font-size: 13px; text-align: center; margin-top: 10px; }
 
 .price-row {
@@ -581,7 +603,10 @@ input[type="checkbox"], input[type="radio"] { width: auto; accent-color: var(--a
 
 /* --------------------------------------------------- 14. Desktop */
 @media (min-width: 900px) {
-    .page:not(.page--wide) { padding: 48px 24px 88px; }
+    .page:not(.page--wide) { padding: calc(var(--topbar-h) + 48px) 24px 88px; }
+    /* L'accroche occupe la plus grande part, l'action la colonne de droite.
+       align-items: end aligne les deux colonnes sur leur base, pas sur leur haut. */
+    .hero-inner { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 48px; }
     .products { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .step-title  { font-size: 34px; }
     .admin-title { font-size: 30px; }
@@ -1062,28 +1087,19 @@ button.avatar { border: none; cursor: pointer; }
 }
 
 /* ---------------------------------- Bandeau ----------------------------------
-   Photo en fond pleine largeur. Deux couches par-dessus : un dégradé sombre
-   de gauche à droite pour que le texte reste lisible, et une aura verte qui
-   raccroche l'image à la charte.
+   Le bandeau occupe tout l'écran, la barre de navigation le survolant. Trois
+   couches de dégradé assurent la lisibilité du texte quelle que soit la photo :
+   un voile latéral, un voile vertical, et une aura verte de rappel.
    ------------------------------------------------------------------------- */
-/* Le bandeau occupe la hauteur visible restante sous la barre de navigation.
-   100svh plutôt que 100vh : sur mobile, la barre d'adresse rétractable fait
-   varier 100vh et découpe le contenu. */
 .hero {
     position: relative;
     width: 100%;
-    min-height: calc(100svh - var(--topbar-h));
+    min-height: 100svh;
     display: flex;
     align-items: center;
-    padding: 44px 0;
+    /* Dégage la barre de navigation, qui ne prend pas de place dans le flux */
+    padding: calc(var(--topbar-h) + 40px) 0 96px;
     overflow: hidden;
-}
-/* Filet de clôture du bandeau : sépare la photo de fond de la suite. */
-.hero::after {
-    content: "";
-    position: absolute; bottom: 0; left: 0; right: 0; height: 1px; z-index: 2;
-    background: linear-gradient(90deg, transparent, var(--neon) 50%, transparent);
-    opacity: .55;
 }
 
 .hero-media { position: absolute; inset: 0; z-index: 0; }
@@ -1092,43 +1108,108 @@ button.avatar { border: none; cursor: pointer; }
     object-fit: cover;
     object-position: var(--focus, center);
 }
-/* Voile de lisibilité : opaque à gauche où vit le texte, transparent à droite. */
 .hero-media::after {
     content: "";
     position: absolute; inset: 0;
     background:
-        radial-gradient(circle at 12% 58%, rgba(57, 255, 106, .20), transparent 50%),
+        /* aura verte, rappel de la charte */
+        radial-gradient(circle at 14% 62%, rgba(57, 255, 106, .18), transparent 52%),
+        /* voile vertical : assombrit le haut sous la barre et le bas */
+        linear-gradient(to bottom,
+            rgba(4, 7, 5, .82) 0%,
+            rgba(4, 7, 5, .40) 26%,
+            rgba(4, 7, 5, .55) 72%,
+            rgba(4, 7, 5, .96) 100%),
+        /* voile latéral : la moitié gauche porte le texte */
         linear-gradient(100deg,
-            rgba(5, 7, 5, .97) 0%,
-            rgba(5, 7, 5, .93) 36%,
-            rgba(5, 7, 5, .60) 62%,
-            rgba(5, 7, 5, .30) 100%);
+            rgba(4, 7, 5, .95) 0%,
+            rgba(4, 7, 5, .82) 42%,
+            rgba(4, 7, 5, .42) 70%,
+            rgba(4, 7, 5, .20) 100%);
 }
 
 .hero-inner {
     position: relative; z-index: 1;
-    /* width:100% indispensable : le bandeau étant en flex, sans elle la grille
-       se réduirait à la largeur de son contenu au lieu d'occuper la ligne. */
     width: 100%;
     max-width: 1100px; margin: 0 auto; padding: 0 20px;
-    display: grid; grid-template-columns: 1fr; gap: 26px; align-items: center;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    align-items: end;
 }
-.hero h1 { font-size: 40px; line-height: .98; margin: 0 0 18px; }
-.hero--has-media h1 { text-shadow: 0 4px 30px rgba(0, 0, 0, .7); }
-.hero .lede { font-size: 15px; line-height: 1.7; opacity: .85; max-width: 42ch; margin: 0 0 28px; }
+.hero-lead  { min-width: 0; }
+.hero-aside { min-width: 0; }
+
+.hero h1 {
+    font-size: clamp(38px, 9vw, 62px);
+    line-height: .96;
+    margin: 0 0 20px;
+    text-shadow: 0 6px 40px rgba(0, 0, 0, .85);
+}
+.hero .lede {
+    font-size: clamp(15px, 2.4vw, 17px);
+    line-height: 1.7;
+    margin: 0 0 26px;
+    max-width: 38ch;
+    text-shadow: 0 2px 20px rgba(0, 0, 0, .8);
+}
+
+/* Deux repères sous le bouton : ils répondent aux deux questions que se pose
+   un visiteur avant de cliquer — quand aurai-je une réponse, et paie-t-on ici. */
+.hero-facts {
+    list-style: none;
+    padding: 0;
+    margin: 26px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+}
+.hero-facts li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-tech);
+    font-size: 13px;
+    letter-spacing: .04em;
+    opacity: .82;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, .9);
+}
+.hero-facts svg { color: var(--neon); flex: 0 0 auto; }
+.hero .eyebrow { text-shadow: 0 2px 14px rgba(0, 0, 0, .9); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.hero-side { display: flex; flex-direction: column; gap: 12px; }
 
-/* Sur fond photo, le bouton secondaire a besoin d'un léger flou derrière lui */
-.hero--has-media .btn-ghost { backdrop-filter: blur(5px); background: rgba(5, 7, 5, .28); }
-
-.booking-card {
-    background: var(--surface); border: 1px solid var(--border-accent);
-    border-radius: var(--radius-card); padding: 20px;
+/* Bouton unique : il porte toute l'intention du bandeau, on lui donne du poids */
+.btn--lg {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 17px 34px;
+    font-size: 15px;
 }
-.hero--has-media .booking-card {
-    background: rgba(8, 14, 10, .86);
-    backdrop-filter: blur(8px);
+
+/* Flèche de défilement, discrète et animée */
+.hero-scroll {
+    position: absolute; bottom: 28px; left: 50%; z-index: 1;
+    transform: translateX(-50%);
+    color: var(--neon);
+    opacity: .55;
+    animation: hero-bob 2.4s ease-in-out infinite;
+}
+@keyframes hero-bob {
+    0%, 100% { transform: translate(-50%, 0); }
+    50%      { transform: translate(-50%, 8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hero-scroll { animation: none; }
+}
+
+/* Carte de créneau, désormais dans « comment ça marche » */
+.booking-card {
+    background: var(--surface);
+    border: 1px solid var(--border-accent);
+    border-radius: var(--radius-card);
+    padding: 22px;
+    align-self: start;
 }
 .slot-time { font-size: 26px; margin: 0 0 4px; }
 .slot-meta { font-size: 13px; opacity: .78; margin: 0 0 16px; }
@@ -1137,7 +1218,11 @@ button.avatar { border: none; cursor: pointer; }
     border-top: 1px solid var(--border); padding-top: 14px; margin-bottom: 16px; font-size: 13px;
 }
 .price-row strong { font-size: 22px; color: var(--neon); }
-.btn--block { display: block; width: 100%; text-align: center; padding: 12px 0; }
+.card-note { font-size: 11px; opacity: .7; text-align: center; margin: 12px 0 0; line-height: 1.5; }
+.btn--block { display: block; width: 100%; text-align: center; padding: 13px 0; }
+
+/* Étapes et carte de créneau côte à côte sur grand écran */
+.steps-layout { display: grid; grid-template-columns: 1fr; gap: 18px; }
 
 .status-strip {
     max-width: 1100px; margin: 24px auto 0; padding: 0 20px;
@@ -1147,23 +1232,70 @@ button.avatar { border: none; cursor: pointer; }
 .status-card--debt .slot-time { color: var(--danger); }
 
 /* ------------------------------ Comment ça marche ------------------------------ */
+/* Les cartes d'une même ligne partagent la hauteur de la plus haute : c'est le
+   comportement par défaut d'une grille, à condition de ne pas figer la hauteur
+   des cartes elles-mêmes. */
 .steps { display: grid; grid-template-columns: 1fr; gap: 14px; }
+
+/* Contenu centré horizontalement ET verticalement : justify-content: center
+   répartit l'espace restant au-dessus et au-dessous du bloc, donc une carte au
+   texte court n'a pas son contenu collé en haut. */
 .step {
-    position: relative; background: var(--surface);
-    border: 1px solid var(--border); border-radius: var(--radius-card);
-    padding: 26px 22px 22px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 34px 24px;
+    overflow: hidden;
 }
+.step::before {
+    content: "";
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--neon), transparent);
+    opacity: .45;
+}
+
 .step-number {
-    position: absolute; top: 14px; right: 18px;
-    font-family: var(--font-title); font-style: italic; font-size: 38px;
-    color: var(--neon); opacity: .18;
+    font-family: var(--font-tech);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--neon);
+    opacity: .8;
+    margin-bottom: 18px;
 }
-.step i { font-size: 26px; color: var(--neon); filter: drop-shadow(0 0 10px var(--neon-glow)); }
+
+.step-icon {
+    width: 58px; height: 58px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border-accent);
+    border-radius: 50%;
+    background: rgba(57, 255, 106, .07);
+    color: var(--neon);
+    margin-bottom: 18px;
+}
+.step-icon i { font-size: 26px; filter: drop-shadow(0 0 10px var(--neon-glow)); }
+
 .step h3 {
     font-family: var(--font-title); font-style: italic; text-transform: uppercase;
-    font-size: 19px; margin: 12px 0 8px;
+    font-size: 20px;
+    margin: 0 0 10px;
 }
-.step p { font-size: 14px; opacity: .78; line-height: 1.6; margin: 0; }
+/* Pas de flex: 1 ici — il pousserait le texte vers le bas et casserait le
+   centrage vertical obtenu par justify-content. */
+.step p {
+    font-size: 14px;
+    opacity: .78;
+    line-height: 1.65;
+    margin: 0;
+    max-width: 30ch;
+}
 
 /* --------------------------------- Prestations --------------------------------- */
 /* Rail horizontal : toutes les prestations sur une ligne. Le défilement au
@@ -1328,6 +1460,7 @@ button.avatar { border: none; cursor: pointer; }
     .section-head-row .btn-ghost { align-self: flex-start; flex: 0 0 auto; }
 
     .steps        { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .steps-layout { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); gap: 22px; }
     .review-grid  { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .gallery-strip{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .status-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1855,4 +1988,75 @@ button.avatar { border: none; cursor: pointer; }
     color: var(--danger);
     font-size: 13px;
     line-height: 1.6;
+}
+
+/* ==========================================================================
+   AFFICHAGE PROGRESSIF — sans JavaScript
+   ========================================================================== */
+
+/* Révélation au défilement pilotée par le navigateur via animation-timeline.
+   Pas d'observateur, pas de directive Vue : le moteur de rendu suit lui-même
+   la position de l'élément dans la fenêtre.
+
+   Le @supports est indispensable : sur un navigateur sans cette fonction, la
+   règle entière est ignorée et le contenu s'affiche normalement. Sans lui, un
+   `opacity: 0` de départ resterait appliqué et la page paraîtrait vide. */
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .reveal {
+            animation: reveal-in linear both;
+            animation-timeline: view();
+            /* Commence quand l'élément entre par le bas, finit lorsqu'il a
+               parcouru un quart de la fenêtre. */
+            animation-range: entry 0% cover 22%;
+        }
+    }
+}
+
+@keyframes reveal-in {
+    from { opacity: 0; transform: translate3d(0, 28px, 0); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* Fond d'attente sous les images. Aucun script : l'image, une fois chargée,
+   se peint par-dessus et masque le motif. */
+.gallery figure,
+.gallery-strip figure,
+.service-photo,
+.product-photo {
+    position: relative;
+}
+.gallery figure::before,
+.gallery-strip figure::before,
+.service-photo::before,
+.product-photo::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(
+        100deg,
+        var(--surface-solid) 30%,
+        rgba(57, 255, 106, .07) 50%,
+        var(--surface-solid) 70%);
+    background-size: 250% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+}
+/* L'image se place au-dessus du motif d'attente */
+.gallery figure img,
+.gallery-strip figure img,
+.service-photo img,
+.product-photo img {
+    position: relative;
+    z-index: 1;
+}
+
+@keyframes shimmer {
+    from { background-position: 140% 0; }
+    to   { background-position: -40% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gallery figure::before,
+    .gallery-strip figure::before,
+    .service-photo::before,
+    .product-photo::before { animation: none; }
 }

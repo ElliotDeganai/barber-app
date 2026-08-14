@@ -1,10 +1,11 @@
 <script>
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import { Link, router } from '@inertiajs/vue3'
+import Icon from '@/Components/Icon.vue'
 
 export default {
     layout: AdminLayout,
-    components: { Link },
+    components: { Icon, Link },
     props: { services: { type: Array, default: () => [] } },
 
     methods: {
@@ -36,7 +37,7 @@ export default {
             <div class="request-actions">
                 <Link :href="route('admin.services.edit', s.id)" class="btn-ghost">Modifier</Link>
                 <button type="button" class="btn-icon" @click="remove(s.id)" aria-label="Supprimer">
-                    <i class="ti ti-trash" />
+                    <Icon name="trash" />
                 </button>
             </div>
         </div>

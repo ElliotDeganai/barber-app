@@ -2,10 +2,12 @@
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import { useForm } from '@inertiajs/vue3'
 import { formatDate } from '@/date'
+import Icon from '@/Components/Icon.vue'
 
 const WEEKDAYS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi']
 
 export default {
+    components: { Icon },
     layout: AdminLayout,
 
     props: {
@@ -94,7 +96,7 @@ export default {
                     </p>
                 </div>
                 <button type="button" class="btn-icon" @click="removeException(e.id)" aria-label="Supprimer">
-                    <i class="ti ti-trash" />
+                    <Icon name="trash" />
                 </button>
             </li>
         </ul>

@@ -3,10 +3,11 @@ import AppLayout from '@/Layouts/AppLayout.vue'
 import { Link, router } from '@inertiajs/vue3'
 import { formatDateTimeShort } from '@/date'
 import { statusLabel, statusClass } from '@/status'
+import Icon from '@/Components/Icon.vue'
 
 export default {
     layout: AppLayout,
-    components: { Link },
+    components: { Icon, Link },
     props: { appointments: { type: Object, required: true } },
 
     computed: {
@@ -49,7 +50,7 @@ export default {
     <p class="step-sub">Historique et demandes en cours.</p>
 
     <section v-if="isEmpty" class="card admin-card empty-state">
-        <i class="ti ti-calendar-off" aria-hidden="true" />
+        <Icon name="calendar-off" />
         <p class="empty-title">Aucun rendez-vous</p>
         <p class="empty-text" v-if="canBook">
             Vos demandes et votre historique apparaîtront ici une fois votre premier créneau réservé.

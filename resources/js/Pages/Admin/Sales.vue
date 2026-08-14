@@ -2,10 +2,11 @@
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import { Link, router, useForm } from '@inertiajs/vue3'
 import { formatDate, todayInSalonTz } from '@/date'
+import Icon from '@/Components/Icon.vue'
 
 export default {
     layout: AdminLayout,
-    components: { Link },
+    components: { Icon, Link },
     props: {
         sales:    { type: Object, required: true },
         products: { type: Array,  default: () => [] },
@@ -83,7 +84,7 @@ export default {
             <div class="request-actions">
                 <span class="service-price">{{ s.total_ttc }} €</span>
                 <button type="button" class="btn-icon" @click="remove(s.id)" aria-label="Supprimer">
-                    <i class="ti ti-trash" />
+                    <Icon name="trash" />
                 </button>
             </div>
         </div>

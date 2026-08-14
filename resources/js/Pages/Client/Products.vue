@@ -33,9 +33,9 @@ export default {
     </p>
 
     <div class="products" v-if="products.length">
-        <article class="card product-card" v-for="p in products" :key="p.id">
+        <article v-for="(p, i) in products" :key="p.id" class="card product-card reveal">
             <div class="product-photo">
-                <img v-if="p.photo" :src="p.photo" :alt="p.name" loading="lazy">
+                <img v-if="p.photo" :src="p.photo" :alt="p.name" loading="lazy" decoding="async">
                 <svg v-else viewBox="0 0 40 40" width="26" height="26" fill="none" stroke="currentColor"
                      stroke-width="2" stroke-linejoin="round" aria-hidden="true">
                     <path d="M6 30l9-11 7 7 6-6 6 10z" />

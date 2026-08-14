@@ -2,6 +2,7 @@
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import ReviewAvatar from '@/Components/ReviewAvatar.vue'
 import { router, useForm } from '@inertiajs/vue3'
+import Icon from '@/Components/Icon.vue'
 
 /**
  * Avis clients affichés sur la page d'accueil.
@@ -9,7 +10,7 @@ import { router, useForm } from '@inertiajs/vue3'
  */
 export default {
     layout: AdminLayout,
-    components: { ReviewAvatar },
+    components: { Icon, ReviewAvatar },
 
     props: {
         testimonials: { type: Array, default: () => [] },
@@ -141,10 +142,10 @@ export default {
                         {{ t.is_published ? 'Publié' : 'Masqué' }}
                     </span>
                     <button type="button" class="btn-icon" title="Modifier" @click="edit(t)">
-                        <i class="ti ti-pencil" aria-hidden="true" />
+                        <Icon name="pencil" />
                     </button>
                     <button type="button" class="btn-icon" title="Supprimer" @click="destroy(t)">
-                        <i class="ti ti-trash" aria-hidden="true" />
+                        <Icon name="trash" />
                     </button>
                 </div>
             </li>

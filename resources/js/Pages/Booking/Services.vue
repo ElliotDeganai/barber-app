@@ -20,7 +20,7 @@ export default {
     <div class="services">
         <Link v-for="s in services" :key="s.id" :href="route('booking.slots', s.slug)" class="service">
             <div class="service-photo">
-                <img v-if="s.photos && s.photos.length" :src="s.photos[0].url" :alt="s.photos[0].alt || s.name" loading="lazy">
+                <img v-if="s.photos && s.photos.length" :src="s.photos[0].url" :alt="s.photos[0].alt || s.name" loading="lazy" decoding="async">
             </div>
             <div class="service-body">
                 <div>

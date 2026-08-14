@@ -1,12 +1,14 @@
 <script>
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import { useForm } from '@inertiajs/vue3'
+import Icon from '@/Components/Icon.vue'
 
 /**
  * Contenu du site : un formulaire, un bouton.
  * Chaque champ porte son libellé et une phrase disant où il apparaît.
  */
 export default {
+    components: { Icon },
     layout: AdminLayout,
 
     props: {
@@ -97,7 +99,7 @@ export default {
 
             <div v-else-if="field.type === 'icon'" class="cms-icon-row">
                 <span class="cms-icon-preview">
-                    <i class="ti" :class="`ti-${form.values[field.key] || 'help'}`" aria-hidden="true" />
+                    <Icon :name="form.values[field.key] || 'help'" />
                 </span>
                 <input :id="field.key" type="text" v-model="form.values[field.key]"
                        placeholder="calendar, award, scissors…">
@@ -108,7 +110,7 @@ export default {
                 <div class="cms-thumb" :class="{ 'is-empty': !imageSrc(field) }">
                     <img v-if="imageSrc(field)" :src="imageSrc(field)" :alt="field.label">
                     <span v-else class="cms-thumb-placeholder">
-                        <i class="ti ti-photo-off" aria-hidden="true" /> Aucune image
+                        <Icon name="photo-off" /> Aucune image
                     </span>
                 </div>
                 <div class="cms-image-actions">

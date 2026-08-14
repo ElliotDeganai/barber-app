@@ -112,8 +112,8 @@ export default {
     </div>
 
     <div class="gallery">
-        <figure v-for="(item, i) in items" :key="item.id" @click="openLightbox(i)">
-            <img :src="item.url" :alt="item.alt || 'Réalisation du salon'" loading="lazy">
+        <figure v-for="(item, i) in items" :key="item.id" class="reveal" @click="openLightbox(i)">
+            <img :src="item.url" :alt="item.alt || 'Réalisation du salon'" loading="lazy" decoding="async">
 
             <span class="gallery-zoom" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
